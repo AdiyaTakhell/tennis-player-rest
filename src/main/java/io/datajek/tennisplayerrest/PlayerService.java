@@ -18,9 +18,15 @@ public class PlayerService {
     @Transactional
     public void updateTitles(int id, int titles) {
 
-        playerRepository.updateTitles(id, titles);
+        playerRepository.findById(id)
+                .orElseThrow(() ->
+                        new PlayerNotFoundException(
+                                "Player with id " + id + " not found"
+                        ));
 
+        playerRepository.updateTitles(id, titles);
     }
+
     public Player createPlayer(Player player) {
         player.setId(0);
         return playerRepository.save(player);
@@ -31,31 +37,34 @@ public class PlayerService {
     }
 
     public Player getPlayerById(int id) {
-        return playerRepository.findById(id).orElse(null);
+        return playerRepository.findById(id)
+                .orElseThrow(() ->
+                        new PlayerNotFoundException(
+                                "Player with id " + id + " not found"
+                        ));
     }
 
     public Player updatePlayer(int id, Player player) {
 
-        Player existingPlayer = playerRepository.findById(id).orElse(null);
+        Player existingPlayer = playerRepository.findById(id)
+                .orElseThrow(() ->
+                        new PlayerNotFoundException(
+                                "Player with id " + id + " not found"
+                        ));
 
-        if (existingPlayer != null) {
+        existingPlayer.setName(player.getName());
+        existingPlayer.setNationality(player.getNationality());
+        existingPlayer.setBirthDate(player.getBirthDate());
+        existingPlayer.setTitles(player.getTitles());
 
-            existingPlayer.setName(player.getName());
-            existingPlayer.setNationality(player.getNationality());
-            existingPlayer.setBirthDate(player.getBirthDate());
-            existingPlayer.setTitles(player.getTitles());
-
-            return playerRepository.save(existingPlayer);
-        }
-
-        return null;
+        return playerRepository.save(existingPlayer);
     }
 
     public Player patch(int id, Map<String, Object> updates) {
 
         Player player = playerRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Player with id " + id + " not found"));
+                        new PlayerNotFoundException("Player with id " + id + " not found"));
 
         updates.forEach((key, value) -> {
 
@@ -78,6 +87,13 @@ public class PlayerService {
     }
 
     public void deletePlayer(int id) {
+
+        if (!playerRepository.existsById(id)) {
+            throw new PlayerNotFoundException(
+                    "Player with id " + id + " not found"
+            );
+        }
+
         playerRepository.deleteById(id);
     }
 }

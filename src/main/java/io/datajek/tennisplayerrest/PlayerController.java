@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/players")
 public class PlayerController {
 
     @Autowired
@@ -17,65 +18,39 @@ public class PlayerController {
         return "Welcome to the Tennis Player API!";
     }
 
-    @GetMapping("/players")
+    @GetMapping
     public List<Player> getAllPlayers() {
         return playerService.getAllPlayers();
     }
 
-    @GetMapping("/players/{id}")
+    @GetMapping("/{id}")
     public Player getPlayerById(@PathVariable int id) {
-
-        Player player = playerService.getPlayerById(id);
-
-        if (player != null) {
-            return player;
-        }
-
-        throw new RuntimeException("Player with id " + id + " not found");
+        return playerService.getPlayerById(id);
     }
 
-    @PostMapping("/players")
+    @PostMapping
     public Player createPlayer(@RequestBody Player player) {
         return playerService.createPlayer(player);
     }
 
-    @PutMapping("/players/{id}")
-    public Player updatePlayer(@PathVariable int id,
-                               @RequestBody Player player) {
-
-        Player updatedPlayer = playerService.updatePlayer(id, player);
-
-        if (updatedPlayer != null) {
-            return updatedPlayer;
-        }
-
-        throw new RuntimeException("Player with id " + id + " not found");
+    @PutMapping("/{id}")
+    public Player updatePlayer(@PathVariable int id, @RequestBody Player player) {
+        return playerService.updatePlayer(id, player);
     }
 
-    @PatchMapping("/players/{id}")
-    public Player partialUpdatePlayer(@PathVariable int id,
-                                      @RequestBody Map<String, Object> updates) {
-
+    @PatchMapping("/{id}")
+    public Player partialUpdatePlayer(@PathVariable int id, @RequestBody Map<String, Object> updates) {
         return playerService.patch(id, updates);
     }
 
-    @PatchMapping("/players/{id}/titles")
-    public void updateTitles(@PathVariable int id,
-                             @RequestBody int titles) {
-
+    @PatchMapping("/{id}/titles")
+    public void updateTitles(@PathVariable int id, @RequestBody int titles) {
         playerService.updateTitles(id, titles);
     }
 
-    @DeleteMapping("/players/{id}")
+    @DeleteMapping("/{id}")
     public String deletePlayer(@PathVariable int id) {
-
-        Player player = playerService.getPlayerById(id);
-
-        if (player != null) {
-            playerService.deletePlayer(id);
-            return "Player with id " + id + " deleted successfully";
-        }
-
-        throw new RuntimeException("Player with id " + id + " not found");
+        playerService.deletePlayer(id);
+        return "Player with id " + id + " deleted successfully";
     }
 }
